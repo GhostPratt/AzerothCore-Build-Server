@@ -1,0 +1,182 @@
+diff --git a/src/server/game/Entities/Player/Player.cpp b/src/server/game/Entities/Player/Player.cpp
+index 6049b563c..4fe1534df 100644
+--- a/src/server/game/Entities/Player/Player.cpp
++++ b/src/server/game/Entities/Player/Player.cpp
+@@ -7456,6 +7456,13 @@ void Player::CastItemCombatSpell(Unit* target, WeaponAttackType attType, uint32
+     if (!sScriptMgr->OnPlayerCanCastItemCombatSpell(this, target, attType, procVictim, procEx, item, proto))
+         return;
+ 
++    // Both proc loops below hand `item` to CastSpell as the cast item, and a proc
++    // can destroy the very item it fired from. The raw pointer must therefore not
++    // be trusted after a cast: remember the identity now, while the item is known
++    // to be alive, so each cast can be followed by a liveness re-check.
++    ObjectGuid const itemGuid = item->GetGUID();
++    uint32 const itemEntry = item->GetEntry();
++
+     // Can do effect if any damage done to target
+     if (procVictim & PROC_FLAG_TAKEN_DAMAGE)
+         //if (damageInfo->procVictim & PROC_FLAG_TAKEN_ANY_DAMAGE)
+@@ -7492,7 +7499,20 @@ void Player::CastItemCombatSpell(Unit* target, WeaponAttackType attType, uint32
+             }
+ 
+             if (roll_chance_f(chance) && sScriptMgr->OnCastItemCombatSpell(this, target, spellInfo, item))
++            {
+                 CastSpell(target, spellInfo->Id, TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_IGNORE_SPELL_AND_CATEGORY_CD), item);
++
++                // If the proc destroyed its own item, `item` is dangling and the
++                // enchantment loop below would read freed memory.
++                if (!GetItemByGuid(itemGuid))
++                {
++                    LOG_ERROR("entities.player",
++                        "Player::CastItemCombatSpell: item {} (entry {}) was destroyed by its own on-hit proc "
++                        "spell {}; aborting remaining procs for player {}",
++                        itemGuid.ToString(), itemEntry, spellInfo->Id, GetGUID().ToString());
++                    return;
++                }
++            }
+         }
+     }
+ 
+@@ -7578,6 +7598,18 @@ void Player::CastItemCombatSpell(Unit* target, WeaponAttackType attType, uint32
+ 
+                 Unit* unitTarget = spellInfo->IsPositive() ? this : target;
+                 CastSpell(unitTarget, spellInfo, TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_IGNORE_SPELL_AND_CATEGORY_CD), item);
++
++                // Same hazard. Without this the next e_slot iteration dereferences a
++                // freed Item in GetEnchantmentId() -> Object::GetUInt32Value().
++                if (!GetItemByGuid(itemGuid))
++                {
++                    LOG_ERROR("entities.player",
++                        "Player::CastItemCombatSpell: item {} (entry {}) was destroyed by enchantment {} proc spell {} "
++                        "in enchantment slot {}; aborting remaining procs for player {}",
++                        itemGuid.ToString(), itemEntry, pEnchant->ID, spellInfo->Id, uint32(e_slot),
++                        GetGUID().ToString());
++                    return;
++                }
+             }
+         }
+     }
+diff --git a/src/server/game/Entities/Player/Player.h b/src/server/game/Entities/Player/Player.h
+index 1eb01cad2..3a85d530a 100644
+--- a/src/server/game/Entities/Player/Player.h
++++ b/src/server/game/Entities/Player/Player.h
+@@ -2102,8 +2102,9 @@ public:
+     void UpdateLocalChannels(uint32 newZone);
+ 
+     void UpdateDefense();
+-    void UpdateWeaponSkill(Unit* victim, WeaponAttackType attType, Item* item = nullptr);
+-    void UpdateCombatSkills(Unit* victim, WeaponAttackType attType, bool defence, Item* item = nullptr);
++    void UpdateWeaponSkill(Unit* victim, WeaponAttackType attType, ObjectGuid itemGuid = ObjectGuid::Empty);
++    void UpdateCombatSkills(Unit* victim, WeaponAttackType attType, bool defence,
++        ObjectGuid itemGuid = ObjectGuid::Empty);
+ 
+     void SetSkill(uint16 id, uint16 step, uint16 currVal, uint16 maxVal);
+     [[nodiscard]] uint16 GetMaxSkillValue(uint32 skill) const;        // max + perm. bonus + temp bonus
+diff --git a/src/server/game/Entities/Player/PlayerUpdates.cpp b/src/server/game/Entities/Player/PlayerUpdates.cpp
+index 0f6e26625..deba8e6c3 100644
+--- a/src/server/game/Entities/Player/PlayerUpdates.cpp
++++ b/src/server/game/Entities/Player/PlayerUpdates.cpp
+@@ -1007,7 +1007,7 @@ bool Player::UpdateSkillPro(uint16 SkillId, int32 Chance, uint32 step)
+     return false;
+ }
+ 
+-void Player::UpdateWeaponSkill(Unit* victim, WeaponAttackType attType, Item* item /*= nullptr*/)
++void Player::UpdateWeaponSkill(Unit* victim, WeaponAttackType attType, ObjectGuid itemGuid /*= ObjectGuid::Empty*/)
+ {
+     if (IsInFeralForm())
+         return; // always maximized SKILL_FERAL_COMBAT in fact
+@@ -1021,9 +1021,22 @@ void Player::UpdateWeaponSkill(Unit* victim, WeaponAttackType attType, Item* ite
+     uint32 weapon_skill_gain = sWorld->getIntConfig(CONFIG_SKILL_GAIN_WEAPON);
+ 
+     Item* tmpitem = GetWeaponForAttack(attType, true);
+-    if (item && item != tmpitem && !item->IsBroken())
++
++    // The weapon used for the cast was recorded by GUID in Spell::CheckItems(), before the spell's damage,
++    // kill processing and script hooks ran. Any of those may have destroyed the item since, so it must be
++    // looked up again here rather than trusted through a pointer taken at cast time.
++    if (itemGuid && (!tmpitem || tmpitem->GetGUID() != itemGuid))
+     {
+-        tmpitem = item;
++        if (Item* item = GetItemByGuid(itemGuid))
++        {
++            if (!item->IsBroken())
++                tmpitem = item;
++        }
++        else
++            LOG_ERROR("entities.player",
++                "Player::UpdateWeaponSkill: weapon {} used for the cast is no longer in the inventory of player {} "
++                "(attack type {}); updating the skill of the currently equipped weapon instead",
++                itemGuid.ToString(), GetGUID().ToString(), uint32(attType));
+     }
+ 
+     if (!tmpitem && attType == BASE_ATTACK)
+@@ -1051,7 +1064,8 @@ void Player::UpdateWeaponSkill(Unit* victim, WeaponAttackType attType, Item* ite
+     UpdateAllCritPercentages();
+ }
+ 
+-void Player::UpdateCombatSkills(Unit* victim, WeaponAttackType attType, bool defence, Item* item /*= nullptr*/)
++void Player::UpdateCombatSkills(Unit* victim, WeaponAttackType attType, bool defence,
++    ObjectGuid itemGuid /*= ObjectGuid::Empty*/)
+ {
+     uint8  playerLevel = GetLevel();
+     uint16 currentSkillValue = defence ? GetBaseDefenseSkillValue() : GetBaseWeaponSkillValue(attType);
+@@ -1100,7 +1114,7 @@ void Player::UpdateCombatSkills(Unit* victim, WeaponAttackType attType, bool def
+         }
+         else
+         {
+-            UpdateWeaponSkill(victim, attType, item);
++            UpdateWeaponSkill(victim, attType, itemGuid);
+         }
+     }
+ }
+diff --git a/src/server/game/Entities/Unit/Unit.cpp b/src/server/game/Entities/Unit/Unit.cpp
+index 58da7ed49..6d904ee9b 100644
+--- a/src/server/game/Entities/Unit/Unit.cpp
++++ b/src/server/game/Entities/Unit/Unit.cpp
+@@ -12393,7 +12393,8 @@ void Unit::ProcSkillsAndReactives(bool isVictim, Unit* target, uint32 procFlag,
+             // On melee based hit/miss/resist/parry/dodge need to update skill (for victim and attacker)
+             if (procExtra & (PROC_EX_NORMAL_HIT | PROC_EX_MISS | PROC_EX_RESIST | PROC_EX_PARRY | PROC_EX_DODGE))
+             {
+-                ToPlayer()->UpdateCombatSkills(target, attType, isVictim, procSpell ? procSpell->m_weaponItem : nullptr);
++                ObjectGuid const weaponItemGUID = procSpell ? procSpell->m_weaponItemGUID : ObjectGuid::Empty;
++                ToPlayer()->UpdateCombatSkills(target, attType, isVictim, weaponItemGUID);
+             }
+             // Update defence if player is victim and we block - TODO: confirm that blocked attacks only have a chance to increase defence skill
+             else if (isVictim && procExtra & (PROC_EX_BLOCK))
+diff --git a/src/server/game/Spells/Spell.cpp b/src/server/game/Spells/Spell.cpp
+index 4a25b6344..def577bfc 100644
+--- a/src/server/game/Spells/Spell.cpp
++++ b/src/server/game/Spells/Spell.cpp
+@@ -730,7 +730,7 @@ Spell::Spell(WorldObject* caster, SpellInfo const* info, TriggerCastFlags trigge
+     // xinef:
+     _spellTargetsSelected = false;
+ 
+-    m_weaponItem = nullptr;
++    m_weaponItemGUID.Clear();
+ }
+ 
+ Spell::~Spell()
+@@ -8071,7 +8071,8 @@ SpellCastResult Spell::CheckItems(uint32* param1, uint32* param2)
+                 return SPELL_FAILED_EQUIPPED_ITEM_CLASS_OFFHAND;
+         }
+ 
+-        m_weaponItem = unitCaster->ToPlayer()->GetWeaponForAttack(m_attackType, true);
++        Item* weaponItem = unitCaster->ToPlayer()->GetWeaponForAttack(m_attackType, true);
++        m_weaponItemGUID = weaponItem ? weaponItem->GetGUID() : ObjectGuid::Empty;
+     }
+ 
+     return SPELL_CAST_OK;
+diff --git a/src/server/game/Spells/Spell.h b/src/server/game/Spells/Spell.h
+index 950151aa4..536febd95 100644
+--- a/src/server/game/Spells/Spell.h
++++ b/src/server/game/Spells/Spell.h
+@@ -534,7 +534,8 @@ public:
+ 
+     SpellInfo const* const m_spellInfo;
+     Item* m_CastItem;
+-    Item* m_weaponItem;
++    // Caster's weapon at CheckItems() time, kept by GUID: the item may be destroyed before the proc reads it
++    ObjectGuid m_weaponItemGUID;
+     ObjectGuid m_castItemGUID;
+     uint8 m_cast_count;
+     uint32 m_glyphIndex;

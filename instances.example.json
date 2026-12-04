@@ -1,0 +1,350 @@
+{
+  "_comment": "Example acbuild instance registry. Copy it to instances.json and edit that - from the panel's Config button, or by hand; the server re-reads the file on every request, no restart. Saves from the UI back up the previous version into config-backups/. Addresses, hostnames and account names here are placeholders.",
+  "defaults": {
+    "jobs": 16,
+    "cc": "/usr/bin/clang",
+    "cxx": "/usr/bin/clang++",
+    "cmake_args": [
+      "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+      "-DTOOLS_BUILD=all",
+      "-DSCRIPTS=static",
+      "-DMODULES=static",
+      "-DUSE_COREPCH=ON",
+      "-DUSE_SCRIPTPCH=ON",
+      "-DWITH_WARNINGS=1",
+      "-DWITH_COREDEBUG=OFF",
+      "-DWITH_DYNAMIC_LINKING=OFF",
+      "-DBUILD_TESTING=OFF"
+    ]
+  },
+  "instances": [
+    {
+      "id": "vanilla",
+      "label": "AzerothCore",
+      "flavor": "vanilla",
+      "source": "/mnt/disks/data/azerothcore",
+      "build": "/mnt/disks/data/azerothcore/build",
+      "install": "/mnt/disks/data/azerothcore/env/dist",
+      "repo": "https://github.com/azerothcore/azerothcore-wotlk.git",
+      "branch": "master",
+      "modules": [],
+      "realm": {
+        "id": 1,
+        "name": "AzerothCore",
+        "port": 8085,
+        "address": "203.0.113.10",
+        "local_address": "192.168.1.126",
+        "subnet_mask": "255.255.255.0",
+        "world_db": "acore_world",
+        "characters_db": "acore_characters",
+        "data_dir": "/mnt/disks/data/azerothcore/env/dist/data",
+        "soap_port": 7878,
+        "ra_port": 3443,
+        "gamebuild": 12340,
+        "db_users": {
+          "world": "world_vanilla",
+          "characters": "chars_vanilla"
+        }
+      }
+    },
+    {
+      "id": "azbotsprod",
+      "label": "Playerbots (prod)",
+      "flavor": "playerbots",
+      "source": "/mnt/disks/data/azbotsprod/azerothcore-wotlk",
+      "build": "/mnt/disks/data/azbotsprod/azerothcore-wotlk/build",
+      "install": "/mnt/disks/data/azbotsprod/azerothcore-wotlk/env/dist",
+      "repo": "https://github.com/mod-playerbots/azerothcore-wotlk.git",
+      "branch": "Playerbot",
+      "modules": [
+        {
+          "name": "mod-playerbots",
+          "repo": "https://github.com/mod-playerbots/mod-playerbots.git",
+          "branch": "master"
+        },
+        {
+          "name": "mod-ollama-chat",
+          "repo": "https://github.com/DustinHendrickson/mod-ollama-chat.git",
+          "branch": "main"
+        },
+        {
+          "name": "mod-dungeon-master",
+          "repo": "https://github.com/trauntrow/mod-dungeon-master.git",
+          "branch": ""
+        },
+        {
+          "name": "mod-optimal-bot-raid",
+          "repo": "https://github.com/barnaclebarry/mod-optimal-bot-raid.git",
+          "branch": ""
+        },
+        {
+          "name": "mod-ah-bot-plus",
+          "repo": "https://github.com/NathanHandley/mod-ah-bot-plus.git",
+          "branch": ""
+        },
+        {
+          "name": "mod-money-for-kills",
+          "repo": "https://github.com/azerothcore/mod-money-for-kills.git",
+          "branch": ""
+        },
+        {
+          "name": "mod-TimeIsTime",
+          "repo": "https://github.com/dunjeon/mod-TimeIsTime.git",
+          "branch": ""
+        },
+        {
+          "name": "mod-guildfunds",
+          "repo": "https://github.com/noisiver/mod-guildfunds.git",
+          "branch": ""
+        },
+        {
+          "name": "mod-levelup",
+          "repo": "https://github.com/GhostPratt/mod-levelup.git",
+          "branch": ""
+        },
+        {
+          "name": "mod-chaos-creature",
+          "repo": "https://github.com/GhostPratt/mod-chaos-creature.git",
+          "branch": ""
+        },
+        {
+          "name": "mod-individual-progression",
+          "repo": "https://github.com/ZhengPeiRu21/mod-individual-progression.git",
+          "branch": ""
+        },
+        {
+          "name": "mod-random-enchants-enhanced",
+          "repo": "https://github.com/GhostPratt/mod-random-enchants-enhanced.git",
+          "branch": ""
+        },
+        {
+          "name": "mod-gold-rush",
+          "repo": "https://github.com/GhostPratt/mod-gold-rush.git",
+          "branch": "fix/broadcast-without-session"
+        },
+        {
+          "name": "mod-multibot-bridge",
+          "repo": "https://github.com/Wishmaster117/mod-multibot-bridge.git",
+          "branch": "main"
+        },
+        {
+          "name": "mod-playerbots-city-life",
+          "repo": "https://github.com/GhostPratt/mod-playerbots-city-life.git",
+          "branch": ""
+        },
+        {
+          "name": "wow-mod-weather",
+          "repo": "https://github.com/GhostPratt/wow-mod-weather.git",
+          "branch": "fix/loader-repo-folder-name"
+        },
+        {
+          "name": "mod-stack-size",
+          "repo": "https://github.com/buildthehomelab/wow-mod-stack-size.git",
+          "branch": ""
+        },
+        {
+          "name": "mod-temucraft-events",
+          "repo": "https://github.com/Temucraft/mod-temucraft-events",
+          "branch": ""
+        }
+      ],
+      "realm": {
+        "id": 2,
+        "name": "Playerbots (prod)",
+        "port": 8086,
+        "address": "203.0.113.10",
+        "local_address": "192.168.1.126",
+        "subnet_mask": "255.255.255.0",
+        "world_db": "acore_world_azbotsprod",
+        "characters_db": "acore_characters_azbotsprod",
+        "data_dir": "/mnt/disks/data/azbotsprod/azerothcore-wotlk/env/dist/data",
+        "soap_port": 7879,
+        "ra_port": 3444,
+        "gamebuild": 12340,
+        "db_users": {
+          "world": "world_prod",
+          "characters": "chars_prod"
+        }
+      },
+      "gdb": true,
+      "patches": [
+        "castitemcombatspell-item-uaf.patch",
+        "spell-weaponitem-uaf.patch",
+        "weather-overcast/mod_weather_overcast.sql",
+        "playerbots-autogear-match-only.patch"
+      ]
+    },
+    {
+      "id": "azbotstest",
+      "label": "Playerbots (test)",
+      "flavor": "playerbots",
+      "source": "/mnt/disks/data/azbotstest/azerothcore-wotlk",
+      "build": "/mnt/disks/data/azbotstest/azerothcore-wotlk/build",
+      "install": "/mnt/disks/data/azbotstest/azerothcore-wotlk/env/dist",
+      "repo": "https://github.com/mod-playerbots/azerothcore-wotlk.git",
+      "branch": "Playerbot",
+      "modules": [
+        {
+          "name": "mod-playerbots",
+          "repo": "https://github.com/mod-playerbots/mod-playerbots.git",
+          "branch": "master"
+        },
+        {
+          "name": "mod-individual-progression",
+          "repo": "https://github.com/ZhengPeiRu21/mod-individual-progression.git",
+          "branch": "master"
+        },
+        {
+          "name": "mod-dungeon-master",
+          "repo": "https://github.com/trauntrow/mod-dungeon-master.git",
+          "branch": "main"
+        },
+        {
+          "name": "mod-optimal-bot-raid",
+          "repo": "https://github.com/barnaclebarry/mod-optimal-bot-raid.git",
+          "branch": "master"
+        },
+        {
+          "name": "mod-ah-bot-plus",
+          "repo": "https://github.com/NathanHandley/mod-ah-bot-plus.git",
+          "branch": "master"
+        },
+        {
+          "name": "mod-money-for-kills",
+          "repo": "https://github.com/azerothcore/mod-money-for-kills.git",
+          "branch": "master"
+        },
+        {
+          "name": "mod-TimeIsTime",
+          "repo": "https://github.com/dunjeon/mod-TimeIsTime.git",
+          "branch": "master"
+        },
+        {
+          "name": "mod-guildfunds",
+          "repo": "https://github.com/noisiver/mod-guildfunds.git",
+          "branch": "master"
+        },
+        {
+          "name": "mod-levelup",
+          "repo": "https://github.com/GhostPratt/mod-levelup.git",
+          "branch": "main"
+        },
+        {
+          "name": "mod-chaos-creature",
+          "repo": "https://github.com/GhostPratt/mod-chaos-creature.git",
+          "branch": "master"
+        },
+        {
+          "name": "mod-random-enchants-enhanced",
+          "repo": "https://github.com/GhostPratt/mod-random-enchants-enhanced.git",
+          "branch": ""
+        },
+        {
+          "name": "mod-gold-rush",
+          "repo": "https://github.com/GhostPratt/mod-gold-rush.git",
+          "branch": "fix/broadcast-without-session"
+        },
+        {
+          "name": "mod-multibot-bridge",
+          "repo": "https://github.com/Wishmaster117/mod-multibot-bridge.git",
+          "branch": "main"
+        },
+        {
+          "name": "mod-playerbots-city-life",
+          "repo": "https://github.com/GhostPratt/mod-playerbots-city-life.git",
+          "branch": "fix/newrpg-helpers"
+        },
+        {
+          "name": "wow-mod-weather",
+          "repo": "https://github.com/GhostPratt/wow-mod-weather.git",
+          "branch": "fix/loader-repo-folder-name"
+        },
+        {
+          "name": "mod-stack-size",
+          "repo": "https://github.com/buildthehomelab/wow-mod-stack-size.git",
+          "branch": ""
+        },
+        {
+          "name": "mod-temucraft-events",
+          "repo": "https://github.com/Temucraft/mod-temucraft-events",
+          "branch": ""
+        }
+      ],
+      "realm": {
+        "id": 3,
+        "name": "Playerbots (test)",
+        "port": 8087,
+        "address": "203.0.113.10",
+        "local_address": "192.168.1.126",
+        "subnet_mask": "255.255.255.0",
+        "world_db": "acore_world_azbotstest",
+        "characters_db": "acore_characters_azbotstest",
+        "data_dir": "/mnt/disks/data/azbotstest/azerothcore-wotlk/env/dist/data",
+        "soap_port": 7880,
+        "ra_port": 3445,
+        "gamebuild": 12340,
+        "db_users": {
+          "world": "world_test",
+          "characters": "chars_test"
+        }
+      },
+      "gdb": true,
+      "patches": [
+        "castitemcombatspell-item-uaf.patch",
+        "spell-weaponitem-uaf.patch",
+        "weather-overcast/mod_weather_overcast.sql",
+        "playerbots-autogear-match-only.patch"
+      ]
+    }
+  ],
+  "auth": {
+    "owner": "vanilla",
+    "host": "127.0.0.1",
+    "port": 3306,
+    "user": "acore",
+    "auth_db": "acore_auth",
+    "realms_state_update_delay": 20,
+    "pools": {
+      "login": {
+        "user": "login"
+      },
+      "world": {},
+      "characters": {}
+    },
+    "portal": {
+      "db": "acore_site",
+      "user": "site"
+    }
+  },
+  "realm_address": "192.168.1.126",
+  "portal": {
+    "host": "192.168.1.126",
+    "port": 8771,
+    "base_url": "https://account.example.org",
+    "trusted_proxies": [
+      "192.168.1.126",
+      "192.168.1.240"
+    ],
+    "paypal_env": "sandbox",
+    "paypal_client_id": "",
+    "session_days": 14,
+    "reconcile_seconds": 300,
+    "queue_poll_seconds": 3,
+    "smtp": {
+      "host": "smtp.example.org",
+      "port": 587,
+      "tls": "starttls",
+      "user": "admin@example.org",
+      "from": "admin@example.org"
+    },
+    "exempt_prefixes": [
+      "citylife",
+      "fishlife"
+    ],
+    "support_email": "admin@example.org",
+    "business_name": "Example Realms",
+    "contact_email": "admin@example.org",
+    "realmlist_host": "realm.example.org",
+    "client_root": "/opt/wowclient"
+  }
+}

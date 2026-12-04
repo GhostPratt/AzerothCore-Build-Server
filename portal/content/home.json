@@ -1,0 +1,103 @@
+{
+  "_comment": "The front page. Edit freely; the portal re-reads this file on every request. {business_name} and {realmlist} are filled from instances.json. Every claim below was checked against the realm and module configuration on 2026-10-18 - keep it that way when the servers change.",
+  "eyebrow": "Wrath of the Lich King 3.3.5a - PvP realms - built for chaos",
+  "headline": "Wrath, with the dice loaded.",
+  "subline": "Gear is never quite the same twice: drops, quest rewards and crafted items roll up to five random enchants, so a good blue can beat a dull epic and crafting is worth doing again - a blacksmith's weapon comes out with bonuses no vendor copy has. Every level-up past 10 is a gamble: three random creatures spawn on you, anything from a rabbit to a full-size raid boss, and killing all three in fifteen minutes earns a permanent talent point. PvP kills pay out a cut of the loser's gold. And two thousand AI players live in the world around the clock to group with, raid with, talk to, or hunt.",
+  "cta_primary": "Create an account",
+  "cta_secondary": "Sign in",
+  "features_title": "What makes it different",
+  "features": [
+    {
+      "title": "A world that is never empty",
+      "text": "2,000 bots from level 1 to 80 across Kalimdor, the Eastern Kingdoms, Outland and Northrend. They log in and out on their own schedules, run dungeons through the dungeon finder, queue for battlegrounds, form guilds, invite nearby players to group and guild, and some drop back to low levels now and then so the starting zones stay busy."
+    },
+    {
+      "title": "Your own party, on demand",
+      "text": "Add bots to your group by name or by class and give orders in chat: follow, attack, pull, loot, gear up, drink. Whisper any of them 'help' for the full list. Need more? One command drafts a buff-optimised 5, 10, 25 or 40-player bot raid from the whole population and teleports it to you; another dismisses it. An optional MultiBot addon puts the controls in your UI."
+    },
+    {
+      "title": "Bots that talk back",
+      "text": "Bots answer in say, party, guild, channels and whispers through a local 14-billion-parameter language model, each with its own role-play personality and a memory of how you have treated them. Expect them to comment when they loot something good, gloat when they kill you, and reply when you ask the healer why you died."
+    },
+    {
+      "title": "Vanilla, then Burning Crusade, then Wrath",
+      "text": "Individual Progression: every character starts in classic Azeroth and unlocks the expansions by clearing their content. Molten Core and Naxxramas matter again before the Dark Portal opens, and Northrend waits until you have earned it. Progression is tracked per character and never forces who you can group with. Death Knights are available from the start."
+    },
+    {
+      "title": "Dungeon Master challenges",
+      "text": "Talk to the Dungeon Master, pick one of 37 dungeons, one of nine creature themes and one of six difficulty tiers, and get teleported into a cleared instance repopulated with level-scaled enemies and a boss built for your group size. Roguelike mode chains dungeons with escalating affixes until you wipe. You get one wipe per run."
+    },
+    {
+      "title": "Chaos on every level-up",
+      "text": "From level 10 on, each level-up drops a random item and spawns three random creatures near you - anything from a rabbit to a full-size raid boss scaled to your level. Kill all three within 15 minutes and the character earns a permanent extra talent point. Loot, quest rewards and crafted items roll up to five random enchants, and most roll at least one - which makes a crafter's output matter again."
+    },
+    {
+      "title": "Guild villages, gold rushes, world PvP",
+      "text": "Guilds own an upgradeable village with its own currency, production, expeditions, bosses and daily quests; 10% of what members loot tops up the guild bank for free. Every so often a 30-minute Gold Rush erupts in a zone with thirty resource nodes and fifteen bots per faction racing you for them. Between those, bot war parties clash at world PvP hotspots, and if your group starts a fight the other side answers in force."
+    },
+    {
+      "title": "Quality of life, Blizzlike pace",
+      "text": "Experience, drop and reputation rates are 1x - the levelling is the game. Around it: a day-night cycle every 48 minutes, mail that arrives in a minute, every primary profession on one character, cross-faction chat, groups, guilds, auction house and arena teams, a guild charter that needs no signatures, an auction house the bots keep stocked and bid on, and kills that pay a bounty - including player kills, which take a slice of the victim's gold."
+    }
+  ],
+  "realms_title": "The realms",
+  "realms": [
+    {
+      "name": "Playerbots",
+      "tag": "flagship - PvP",
+      "text": "Everything above on one realm: 2,000 bots, the progression system, Dungeon Master, guild villages, Gold Rush, world PvP, the chaos modules. Blizzlike 1x rates, level cap 80, both factions mixed in chat, groups, guilds and the auction house. Death Knights from day one, up to ten per realm."
+    },
+    {
+      "name": "AzerothCore",
+      "tag": "classic Wrath - PvP",
+      "text": "Wrath of the Lich King 3.3.5a as it shipped, at 1x rates, with no bots and no gameplay modules - for people who want it exactly that way. The same cross-faction conveniences apply, raids can be entered without a raid group, and PvP deaths cost durability. A single game account plays on every realm."
+    },
+    {
+      "name": "Playerbots (test)",
+      "tag": "proving ground",
+      "text": "Where new modules and settings are tried before they reach the flagship. Open to everyone and usually a step ahead in features, but characters here can be reset when something big changes - treat it as a sandbox, not a home."
+    }
+  ],
+  "connect_title": "How to join",
+  "connect_steps": [
+    "Get a Wrath of the Lich King 3.3.5a client - the [game client page](https://account.example.org/download) says where and how to set it up.",
+    "Create a portal account here and confirm your email.",
+    "Request a game account: pick a name and a game password. It is free, and the game server creates it within a minute.",
+    "Set your realmlist to {realmlist}, start Wow.exe and log in with the game account. Pick a realm in the list; one game account logs in to all three."
+  ],
+  "closing": "Run by {business_name}. Questions before you join? Use the contact page - a person answers.",
+  "addons_title": "Addons",
+  "addons_intro": "All optional, all free, all for the 3.3.5a client: unzip into World of Warcraft/Interface/AddOns. The first two are for driving bots; the rest are ours, written for these realms.",
+  "addons": [
+    {
+      "name": "MultiBot Chatless",
+      "url": "https://github.com/Wishmaster117/MultiBot-Chatless",
+      "by": "Wishmaster117",
+      "text": "A full bot-control UI: add and dismiss bots, assign tanks and healers, set formations, gear and strategies, all from buttons instead of chat commands. Talks to the server through the bridge module we run, so bot replies stay out of your chat. The folder must be named MultiBot."
+    },
+    {
+      "name": "Playerbot Manager",
+      "url": "https://github.com/Lichborne-AC/PlayerbotManager",
+      "by": "Lichborne-AC",
+      "text": "An in-game panel that tracks the gear and raid composition of your bots, so you can see at a glance who is undergeared and whether the raid has the roles and buffs it needs."
+    },
+    {
+      "name": "Guild Alliance",
+      "url": "https://github.com/GhostPratt/GuildAlliance",
+      "by": "us",
+      "text": "Lets guilds form alliances: members of allied guilds see each other's rosters and who is online, and share an alliance chat channel, without burning friends-list slots. Pure addon, works on these realms out of the box."
+    },
+    {
+      "name": "Reagent Info",
+      "url": "https://github.com/GhostPratt/ReagentInfo",
+      "by": "us",
+      "text": "Adds a 'Reagent for' section to every item tooltip listing the recipes that use it, across all eleven professions, with your own known recipes in green. Handy on a realm where you can have every profession at once."
+    },
+    {
+      "name": "StatBuffs",
+      "url": "https://github.com/GhostPratt/StatBuffs",
+      "by": "us",
+      "text": "A live window of the cumulative stat bonuses on your character from gear, enchants, consumables and buffs, with an export to chat. Useful for seeing what five random enchants actually add up to."
+    }
+  ]
+}

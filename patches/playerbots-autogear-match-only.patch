@@ -1,0 +1,185 @@
+diff --git a/conf/playerbots.conf.dist b/conf/playerbots.conf.dist
+index 597c45db..45ce1d64 100644
+--- a/conf/playerbots.conf.dist
++++ b/conf/playerbots.conf.dist
+@@ -638,6 +638,21 @@ Playerbots.AutoGearQualityLimit = 3
+ # Default: 0 (no limit)
+ Playerbots.AutoGearScoreLimit = 0
+ 
++# Non-GM players can only gear bots up to their own gear with the autogear command.
++# The commanding player's average item level (computed as for 'autogear match') becomes the item level
++# ceiling for every form of the command: 'autogear' and 'autogear reset' behave like 'autogear match',
++# a quality word or a lower item level number can still be used to ask for less, and a higher number is
++# clamped. 'autogear bis' is refused. AutoGearScoreLimit still applies on top. GM accounts are not affected.
++# Default: 0 (disabled, non-GM players can use every form of the autogear command)
++Playerbots.AutoGearMatchOnly = 0
++
++# Non-GM players cannot autogear bots to a higher quality than the best item they have equipped themselves
++# (e.g. a player wearing rare items at most gets bots in rare items). AutoGearQualityLimit still applies on
++# top. 'autogear bis' is refused. Works on its own or together with AutoGearMatchOnly. GM accounts are not
++# affected.
++# Default: 0 (disabled, quality is limited by AutoGearQualityLimit only)
++Playerbots.AutoGearMatchQuality = 0
++
+ # Enable/Disable cheats for bots
+ # "food" (bots eat or drink without using food or drinks from their inventory)
+ # "gold" (bots have infinite gold)
+diff --git a/src/Ai/Base/Actions/TrainerAction.cpp b/src/Ai/Base/Actions/TrainerAction.cpp
+index d4465a05..c128615a 100644
+--- a/src/Ai/Base/Actions/TrainerAction.cpp
++++ b/src/Ai/Base/Actions/TrainerAction.cpp
+@@ -286,6 +286,46 @@ bool MaintenanceAction::Execute(Event /*event*/)
+     return true;
+ }
+ 
++static uint32 GetWornItemLevelAverage(Player* player)
++{
++    uint32 sumLevel = 0;
++    uint32 count = 0;
++    for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
++    {
++        if (slot == EQUIPMENT_SLOT_BODY || slot == EQUIPMENT_SLOT_TABARD)
++            continue;
++
++        if (Item* item = player->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
++        {
++            sumLevel += item->GetTemplate()->ItemLevel;
++            ++count;
++        }
++    }
++
++    return count ? sumLevel / count : 0;
++}
++
++static uint32 GetWornBestQuality(Player* player)
++{
++    uint32 best = ITEM_QUALITY_POOR;
++    for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
++    {
++        if (slot == EQUIPMENT_SLOT_BODY || slot == EQUIPMENT_SLOT_TABARD)
++            continue;
++
++        if (Item* item = player->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
++            best = std::max<uint32>(best, item->GetTemplate()->Quality);
++    }
++
++    return best;
++}
++
++// AutoGearMatchOnly / AutoGearMatchQuality restrict non-GM players only.
++static bool IsAutoGearRestricted(Player* master)
++{
++    return !master || !master->GetSession() || master->GetSession()->GetSecurity() <= SEC_PLAYER;
++}
++
+ bool BisGearAction::RunAutogearFallback(uint16 effectiveIlvl)
+ {
+     if (!sPlayerbotAIConfig.AutoGearCommand)
+@@ -327,6 +367,16 @@ bool BisGearAction::Execute(Event event)
+         return false;
+     }
+ 
++    // BiS sets ignore the commanding player's gear, so they are off while autogear is held to it.
++    if ((sPlayerbotAIConfig.AutoGearMatchOnly || sPlayerbotAIConfig.AutoGearMatchQuality) &&
++        IsAutoGearRestricted(GetMaster()))
++    {
++        botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
++            "bis_match_only_refused_error", "bis is not allowed, I can only match your gear. Use autogear instead.",
++            {}));
++        return false;
++    }
++
+     if (sPlayerbotAIConfig.AutoGearQualityLimit < 4)
+     {
+         botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
+@@ -547,25 +597,6 @@ bool RemoveGlyphAction::Execute(Event /*event*/)
+     return true;
+ }
+ 
+-static uint32 GetWornItemLevelAverage(Player* player)
+-{
+-    uint32 sumLevel = 0;
+-    uint32 count = 0;
+-    for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
+-    {
+-        if (slot == EQUIPMENT_SLOT_BODY || slot == EQUIPMENT_SLOT_TABARD)
+-            continue;
+-
+-        if (Item* item = player->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+-        {
+-            sumLevel += item->GetTemplate()->ItemLevel;
+-            ++count;
+-        }
+-    }
+-
+-    return count ? sumLevel / count : 0;
+-}
+-
+ bool AutoGearAction::Execute(Event event)
+ {
+     if (!sPlayerbotAIConfig.AutoGearCommand)
+@@ -583,8 +614,37 @@ bool AutoGearAction::Execute(Event event)
+         return false;
+     }
+ 
+-    uint32 const qualityCap = static_cast<uint32>(sPlayerbotAIConfig.AutoGearQualityLimit);
+-    uint32 const ilvlCap = static_cast<uint32>(sPlayerbotAIConfig.AutoGearScoreLimit);  // 0 == no limit
++    uint32 qualityCap = static_cast<uint32>(sPlayerbotAIConfig.AutoGearQualityLimit);
++    uint32 ilvlCap = static_cast<uint32>(sPlayerbotAIConfig.AutoGearScoreLimit);  // 0 == no limit
++
++    // Non-GM players can be held to their own gear: its average item level and/or its best quality
++    // become the caps, so every form of the command below can only ask for that or less.
++    bool const matchOnly = sPlayerbotAIConfig.AutoGearMatchOnly;
++    bool const matchQuality = sPlayerbotAIConfig.AutoGearMatchQuality;
++    if ((matchOnly || matchQuality) && IsAutoGearRestricted(GetMaster()))
++    {
++        Player* master = GetMaster();
++        if (!master)
++        {
++            botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
++                "autogear_no_master_error", "I have no master to match gear with.", {}));
++            return false;
++        }
++
++        uint32 const masterIlvl = GetWornItemLevelAverage(master);
++        if (masterIlvl == 0)
++        {
++            botAI->TellError(PlayerbotTextMgr::instance().GetBotTextOrDefault(
++                "autogear_master_no_gear_error", "You have no gear equipped for me to match.", {}));
++            return false;
++        }
++
++        if (matchOnly)
++            ilvlCap = (ilvlCap == 0) ? masterIlvl : std::min(ilvlCap, masterIlvl);
++
++        if (matchQuality)
++            qualityCap = std::min(qualityCap, std::max<uint32>(GetWornBestQuality(master), ITEM_QUALITY_NORMAL));
++    }
+ 
+     uint32 quality = qualityCap;
+     uint32 ilvl = ilvlCap;
+diff --git a/src/PlayerbotAIConfig.cpp b/src/PlayerbotAIConfig.cpp
+index 68a66702..2db92fd3 100644
+--- a/src/PlayerbotAIConfig.cpp
++++ b/src/PlayerbotAIConfig.cpp
+@@ -698,6 +698,8 @@ bool PlayerbotAIConfig::Initialize()
+     AutoGearBisCommand = sConfigMgr->GetOption<int32>("Playerbots.AutoGearBisCommand", 0);
+     AutoGearQualityLimit = sConfigMgr->GetOption<int32>("Playerbots.AutoGearQualityLimit", 3);
+     AutoGearScoreLimit = sConfigMgr->GetOption<int32>("Playerbots.AutoGearScoreLimit", 0);
++    AutoGearMatchOnly = sConfigMgr->GetOption<bool>("Playerbots.AutoGearMatchOnly", false);
++    AutoGearMatchQuality = sConfigMgr->GetOption<bool>("Playerbots.AutoGearMatchQuality", false);
+ 
+     RandomBotXPRate = sConfigMgr->GetOption<float>("Playerbots.RandomBotXPRate", 1.0);
+     RandomBotAllianceRatio = sConfigMgr->GetOption<int32>("Playerbots.RandomBotAllianceRatio", 50);
+diff --git a/src/PlayerbotAIConfig.h b/src/PlayerbotAIConfig.h
+index 3ba1f905..cbffa61f 100644
+--- a/src/PlayerbotAIConfig.h
++++ b/src/PlayerbotAIConfig.h
+@@ -455,6 +455,7 @@ public:
+             AltMaintenanceGemsEnchants;
+     int32 AutoGearCommand, AutoGearCommandAltBots, AutoGearQualityLimit, AutoGearScoreLimit;
+     int32 AutoGearBisCommand;
++    bool AutoGearMatchOnly, AutoGearMatchQuality;
+ 
+     uint32 UseGroundMountAtMinLevel;
+     uint32 UseFastGroundMountAtMinLevel;

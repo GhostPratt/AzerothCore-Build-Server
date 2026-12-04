@@ -1,0 +1,30 @@
+# secrets - never commit
+secrets.json
+admin-bootstrap.sql
+
+# runtime state and data produced by the panel
+logs/
+run/
+cache/
+downloads/
+config-backups/
+conf-backups/
+db-dumps/
+data-exports/
+exports/
+imports/
+
+# built models, converted icons
+portal/cache/
+
+# python
+__pycache__/
+*.pyc
+
+# the live instance registry - copy instances.example.json and edit
+instances.json
+
+# game client archive (17 GB) and anything else that size
+*.zip
+*.MPQ
+*.mpq

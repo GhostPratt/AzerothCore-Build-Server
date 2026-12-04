@@ -1,0 +1,44 @@
+# acbuild as a system service, running as the acbuild user.
+#
+#   sudo cp /opt/acbuild/acbuild.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now acbuild
+#   systemctl status acbuild
+#
+# A system unit rather than a --user one, so it starts at boot without the
+# acbuild user being logged in and without needing `loginctl enable-linger`.
+
+[Unit]
+Description=acbuild - AzerothCore build control panel
+# The panel binds a socket and talks to MySQL on loopback. Ordering only:
+# it re-reads its config on every request and reports the database being
+# down rather than failing, so it must not refuse to start without it.
+Wants=network-online.target
+After=network-online.target mysql.service
+
+[Service]
+Type=simple
+User=acbuild
+Group=acbuild
+# System units do not expand %h - that would be root's home here.
+WorkingDirectory=/opt/acbuild
+# Localhost only. Reach it through an SSH tunnel, or to serve the LAN change
+# --host to 0.0.0.0 and add --token <secret> (or set ACBUILD_TOKEN): anyone
+# who reaches the port can check out arbitrary refs and start builds.
+ExecStart=/usr/bin/python3 /opt/acbuild/app.py --host 127.0.0.1 --port 8770
+
+# The important one. acbuild starts worldservers detached on purpose so they
+# survive the panel being restarted, and adopts them again afterwards by
+# matching `-c <that install's conf>` in the command line. They are still in
+# this unit's cgroup, so the default KillMode=control-group would take every
+# running realm - and any build in progress - down with the panel on every
+# restart. Kill only the panel itself.
+KillMode=process
+Restart=on-failure
+RestartSec=3
+
+# Unbuffered, so the journal shows output as it happens rather than in blocks.
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

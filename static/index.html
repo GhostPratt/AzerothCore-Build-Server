@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>acbuild — AzerothCore build control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;550;600;650&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/app.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%237c8cff'/><path d='M9 20l5-9 4 7 2-3 3 5z' fill='white'/></svg>">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2l8 4.5v9L12 20l-8-4.5v-9z"/><path d="M12 20v-9M4 6.5l8 4.5 8-4.5"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-name">acbuild</div>
+      <div class="brand-sub">AzerothCore build control</div>
+    </div>
+  </div>
+
+  <div class="topbar-spacer"></div>
+
+  <div class="stat"><span class="stat-v" id="stat-host">—</span><span class="stat-k">host</span></div>
+  <div class="stat"><span class="stat-v" id="stat-cpus">—</span><span class="stat-k">cores</span></div>
+  <div class="stat"><span class="stat-v" id="stat-runner">idle</span><span class="stat-k">runner</span></div>
+
+  <button class="btn btn-sm" id="btn-versions" title="Match one environment's commits onto another">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M6 8.5v7M8.5 6h4a3 3 0 013 3v.5M8.5 18h4a3 3 0 003-3v-.5"/></svg>
+    Versions
+  </button>
+  <button class="btn btn-sm" id="btn-subs" title="Player portal: game accounts and donations">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>
+    Portal
+  </button>
+  <button class="btn btn-sm" id="btn-chars" title="Characters, and copying them between realms">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/></svg>
+    Chars
+  </button>
+  <button class="btn btn-sm" id="btn-console" title="The worldserver console">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+    Console
+  </button>
+  <button class="btn btn-sm" id="btn-conf" title="Edit the server configuration files">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="2.5"/></svg>
+    Conf
+  </button>
+  <button class="btn btn-sm" id="btn-data" title="Download and extract client data">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+    Data
+  </button>
+  <button class="btn btn-sm" id="btn-realms" title="Realm layout behind the shared authserver">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+    Realms
+  </button>
+  <button class="btn btn-sm" id="btn-settings" title="Edit installations and build defaults">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 01-2.8 2.8l-.1-.1a1.6 1.6 0 00-2.7 1.1V21a2 2 0 01-4 0v-.1A1.6 1.6 0 006.9 19.4l-.1.1a2 2 0 01-2.8-2.8l.1-.1A1.6 1.6 0 003 15a2 2 0 010-4 1.6 1.6 0 001.1-2.7l-.1-.1a2 2 0 012.8-2.8l.1.1A1.6 1.6 0 009 4.6V4a2 2 0 014 0v.6a1.6 1.6 0 002.7 1.1l.1-.1a2 2 0 012.8 2.8l-.1.1A1.6 1.6 0 0021 11a2 2 0 010 4z"/></svg>
+    Config
+  </button>
+  <button class="btn btn-icon btn-ghost" id="btn-theme" title="Toggle theme">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+  </button>
+  <button class="btn btn-sm" id="btn-refresh">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-2.6-6.4M21 3v6h-6"/></svg>
+    Refresh
+  </button>
+</header>
+
+<div class="wrap body-pad">
+  <div id="error-banner"></div>
+
+  <div class="section-head">
+    <h2>Services</h2>
+    <div class="rule"></div>
+  </div>
+  <section id="services"></section>
+
+  <div class="section-head" style="margin-top:30px">
+    <h2>Installations</h2>
+    <div class="rule"></div>
+    <span class="faint" id="updated-at" style="font-size:11.5px"></span>
+  </div>
+  <section class="grid" id="instances">
+    <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+  </section>
+
+  <div class="history">
+    <div class="section-head">
+      <h2>Recent jobs</h2>
+      <div class="rule"></div>
+    </div>
+    <div id="history"></div>
+  </div>
+</div>
+
+<aside class="console hidden" id="console">
+  <div class="console-bar" id="console-bar">
+    <div class="console-title">
+      <span id="console-icon"></span>
+      <span id="console-name">No job</span>
+    </div>
+    <span class="console-sub" id="console-sub"></span>
+    <div class="spacer"></div>
+    <input class="input btn-sm" id="log-filter" placeholder="filter…" style="width:150px;height:28px" onclick="event.stopPropagation()">
+    <button class="btn btn-sm btn-ghost" id="btn-follow" title="Follow output" onclick="event.stopPropagation()">Follow</button>
+    <button class="btn btn-sm btn-ghost btn-icon" id="btn-copy" title="Copy log" onclick="event.stopPropagation()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>
+    </button>
+    <a class="btn btn-sm btn-ghost btn-icon" id="btn-download" title="Download log" download onclick="event.stopPropagation()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M4 21h16"/></svg>
+    </a>
+    <button class="btn btn-sm btn-danger" id="btn-cancel" onclick="event.stopPropagation()">Cancel</button>
+    <button class="btn btn-sm btn-ghost btn-icon" id="btn-toggle-console">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>
+    </button>
+  </div>
+  <div class="progress" id="progress"><div class="progress-fill" id="progress-fill"></div></div>
+  <div class="console-main">
+    <div class="timeline" id="timeline"></div>
+    <div class="logview" id="logview"></div>
+  </div>
+</aside>
+
+<div id="modal-root"></div>
+<div id="toasts"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

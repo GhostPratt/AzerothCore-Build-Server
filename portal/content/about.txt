@@ -1,0 +1,22 @@
+# What this is
+
+{business_name} runs private World of Warcraft (3.3.5a) realms on the AzerothCore
+server software. This portal is where players create and manage the game accounts
+they use to log in to those realms.
+
+# What it costs
+
+Nothing. Portal accounts and game accounts are free, and one game account logs in
+to every realm we run. Nothing in the game is sold.
+
+# Donations
+
+The realms are paid for out of pocket. If you would like to help with the hardware
+and the line, the [donation page]({base_url}/donate) takes a one-time amount through
+PayPal. Donations are entirely optional, buy nothing in the game and do not change
+any account's standing.
+
+# Contact
+
+{contact_email} or the contact form on this site. We usually answer within two
+business days.

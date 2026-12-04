@@ -1,0 +1,36 @@
+# The player portal as a system service, running as the acbuild user.
+#
+#   sudo cp /opt/acbuild/portal/acbuild-portal.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now acbuild-portal
+#   systemctl status acbuild-portal
+#
+# A system unit rather than a --user one, for the same reason as acbuild's:
+# it starts at boot without the acbuild user being logged in.
+
+[Unit]
+Description=acbuild-portal - player portal for the AzerothCore realms
+# It needs MySQL and the network, but re-reads its config on every request
+# and reports the database being down rather than failing. Ordering only.
+Wants=network-online.target
+After=network-online.target mysql.service
+
+[Service]
+Type=simple
+User=acbuild
+Group=acbuild
+# System units do not expand %h - that would be root's home here.
+WorkingDirectory=/opt/acbuild/portal
+ExecStart=/usr/bin/python3 /opt/acbuild/portal/portal.py
+
+# No KillMode=process here: unlike acbuild, the portal starts no long-lived
+# children (the mysql client runs for milliseconds), so the default
+# control-group kill is the right one.
+Restart=on-failure
+RestartSec=3
+
+# Unbuffered, so the journal shows output as it happens rather than in blocks.
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

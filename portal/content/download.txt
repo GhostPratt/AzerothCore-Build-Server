@@ -1,0 +1,103 @@
+# The game client
+
+The realms run Wrath of the Lich King version 3.3.5a (build 12340). That exact
+version is required: the launcher's own patcher will try to update you to a
+version that cannot connect, so never run it.
+
+We do not host the client ourselves. A clean, widely used copy is available from
+the ChromieCraft project, as a torrent and as a direct download:
+
+- [ChromieCraft client downloads](https://www.chromiecraft.com/en/downloads/)
+
+Pick the enUS client (around 17 GB unpacked). Any other clean 3.3.5a 12340 client
+you already have works just as well.
+
+# Setting it up
+
+- Unpack it anywhere, for example C:\Games\WoW-3.3.5a. Do not put it in Program Files.
+- Open the folder Data\enUS and edit realmlist.wtf with a text editor so that it
+  contains exactly one line: set realmlist {realmlist}
+- Start Wow.exe, never Launcher.exe. Log in with the game account you created on
+  this site - not the portal email, the game account name and game password.
+- Pick a realm from the list. One game account works on every realm.
+
+# Addons
+
+Addons go into Interface\AddOns inside the client folder, one folder per addon.
+The front page lists the ones we recommend, including the bot-control addon that
+works with the bridge module on the Playerbots realm.
+
+# Overcast skies (optional patch)
+
+The realms have weather that comes in fronts: rain and snow build up, peak and
+fade, and neighbouring zones share the same storm. That part needs nothing from
+you. One extra is optional: with a small patch file, the sky itself turns grey
+as a front builds, with a dimmer sun, denser clouds and closer fog, and clears
+again as it passes. The 3.3.5a client cannot do that on its own.
+
+- [Download patch-Y.MPQ]({base_url}/static/patches/patch-Y.MPQ) (295 KB)
+
+Without the patch nothing breaks: you get the same rain and snow under the
+normal sky. It is one file, it changes nothing but the sky during weather, and
+it comes out again by deleting it.
+
+# Installing the patch
+
+- Close the game completely. The client only reads its patch files when it starts.
+- Open your game folder, the one that has Wow.exe in it, and then the Data folder
+  inside it. For example C:\Games\WoW-3.3.5a\Data. You are in the right place if
+  you see files such as common.MPQ, lichking.MPQ and patch-3.MPQ.
+- Move the downloaded patch-Y.MPQ into that Data folder. It goes next to those
+  files, not into the enUS folder inside Data.
+- Check the name. It has to be exactly patch-Y.MPQ. If you downloaded it twice,
+  your browser may have saved it as "patch-Y (1).MPQ", and the game ignores a file
+  with that name. Rename it, or delete both and download it once.
+- Start Wow.exe and log in as usual. There is nothing to switch on in the game.
+
+On a Mac or on Linux with Wine the steps are the same: the file goes into the
+Data folder of the game, next to common.MPQ.
+
+# Checking that it works
+
+The grey sky only shows while it is raining, snowing or storming outdoors on a
+continent, on a realm that has overcast skies switched on. Under a clear sky the
+game looks exactly as before, so the next rain shower is the test. It fades in
+over a few seconds as the weather builds. Dungeons, battlegrounds and the Isle
+of Quel'Danas keep their normal sky.
+
+# Using it with other patches
+
+- ChromieCraft's own patch-Z.mpq (for their AIO addon) is a different file with
+  a different name. Keep both; they do not touch the same things.
+- ChromieCraft's HD patches (Patch-F, G, H, S, T and X) work alongside it.
+- If you use another patch that changes the game's lighting or skies, the one
+  whose name comes later in the alphabet wins. patch-Y.MPQ comes after every
+  letter except Z, so a lighting patch named patch-Z would switch this one off.
+- Do not rename patch-Y.MPQ to another letter to make room; ask us instead.
+
+# Removing the patch
+
+Close the game and delete patch-Y.MPQ from the Data folder. Nothing else was
+changed, so there is nothing else to undo.
+
+# If the sky does not change
+
+- The file is in Data\enUS instead of Data, or its name is not exactly
+  patch-Y.MPQ. Windows hides the ".MPQ" ending by default, so a file shown as
+  "patch-Y" is fine, but "patch-Y.MPQ.MPQ" or "patch-Y (1)" is not.
+- The game was running when you copied the file. Close it and start it again.
+- It is not raining or snowing where you are, or you are indoors or in a dungeon.
+- To check that your download is complete, its SHA-256 is
+  b1d609b7d3f15f92af3ddbf00a39be63bbb9def5f1383eee30041710fe18a0de
+- When we update the patch we say so on the front page. Replace the old file
+  with the new one; never keep two copies.
+
+# Trouble connecting
+
+- "Unable to connect": the realmlist line is wrong or the client is not 3.3.5a.
+  Check the version in the lower left of the login screen.
+- The realm list is empty or a realm shows as offline: wait a minute and press
+  Change Realm; the list refreshes on its own.
+- "This account has been closed": the game account has been deactivated.
+  Sign in here and check My game accounts, or use the contact page.
+- Anything else: the contact page reaches a person.
