@@ -106,7 +106,6 @@ The player portal has its own unit and port; see *Player portal* below.
 | `app.py`, `common.py`, `realms.py`, `services.py`, … | the panel's server |
 | `static/` | the panel's single-page frontend |
 | `portal/` | the player portal, its tests and its page content |
-| `patches/` | optional local patches the build step can apply, with their own README |
 | `version-sets/` | saved version sets (see *Matching versions between environments*) |
 | `reports/` | write-ups of core bugs found while running this |
 | `tools/` | helper scripts for development |
@@ -281,8 +280,10 @@ version box in the run dialog. `cmake_extra` on an instance appends extra
 
 ### Local patches
 
-Fixes that are in no remote yet live in `patches/` and are applied by the
-*Apply patches* build step. Each install's card has a **Patches** row; *choose*
+Fixes of your own that are in no remote yet go in a `patches/` folder beside
+`app.py` and are applied by the *Apply patches* build step. The repository
+ships none, so create the folder when you have a patch to add; the file names
+below are examples. Each install's card has a **Patches** row; *choose*
 opens the list of every patch on offer with a switch per patch, where it goes,
 whether it is in that install's tree right now, and what the next build will do
 with it. Saving only records the choice in `instances.json`:
@@ -2013,7 +2014,6 @@ These are the ones that have actually bitten a running setup:
 ## License
 
 acbuild is free software under the [GNU Affero General Public License v3.0](LICENSE).
-The files in `patches/` are changes to AzerothCore and its modules, which are
-under the same license. `portal/static/vendor/` holds three.js (MIT, see the
+`portal/static/vendor/` holds three.js (MIT, see the
 notice in that folder), and `portal/data/common-passwords.txt` comes from
 SecLists (MIT).

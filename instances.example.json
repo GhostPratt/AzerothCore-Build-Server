@@ -166,13 +166,7 @@
           "characters": "chars_prod"
         }
       },
-      "gdb": true,
-      "patches": [
-        "castitemcombatspell-item-uaf.patch",
-        "spell-weaponitem-uaf.patch",
-        "weather-overcast/mod_weather_overcast.sql",
-        "playerbots-autogear-match-only.patch"
-      ]
+      "gdb": true
     },
     {
       "id": "azbotstest",
@@ -288,13 +282,7 @@
           "characters": "chars_test"
         }
       },
-      "gdb": true,
-      "patches": [
-        "castitemcombatspell-item-uaf.patch",
-        "spell-weaponitem-uaf.patch",
-        "weather-overcast/mod_weather_overcast.sql",
-        "playerbots-autogear-match-only.patch"
-      ]
+      "gdb": true
     }
   ],
   "auth": {
