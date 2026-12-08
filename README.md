@@ -2009,3 +2009,11 @@ These are the ones that have actually bitten a running setup:
 | `POST` | `/api/portal/retry` | `{action_id}` — queue a failed console action again |
 | `POST` | `/api/portal/reconcile` | ask the portal's worker for a full reconciliation now |
 | `POST` | `/api/portal/reset-email` | `{email}` — have the portal mail that account a password reset link |
+
+## License
+
+acbuild is free software under the [GNU Affero General Public License v3.0](LICENSE).
+The files in `patches/` are changes to AzerothCore and its modules, which are
+under the same license. `portal/static/vendor/` holds three.js (MIT, see the
+notice in that folder), and `portal/data/common-passwords.txt` comes from
+SecLists (MIT).
